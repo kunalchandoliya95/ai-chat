@@ -1,3 +1,12 @@
+export type Message = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt?: string;
+};
+
+export type ChatStatus = "idle" | "streaming" | "error";
+
 import type { InferUITool, UIMessage } from "ai";
 import { z } from "zod";
 import type { ArtifactKind } from "@/components/artifact";
@@ -55,4 +64,71 @@ export type Attachment = {
   name: string;
   url: string;
   contentType: string;
+};
+
+// CMS types
+export type DocStatus = "Live" | "Pending";
+
+export type Doc = {
+  id: string;
+  title: string;
+  source: string;
+  updated?: string; // for approved docs
+  discovered?: string; // for pending docs
+  status: DocStatus;
+};
+
+export type AuditItem = {
+  id: string;
+  timestamp: string;
+  actor: string;
+  action: string;
+  target: string;
+};
+
+// User management types
+export type PlatformRole = "platform_admin" | "user";
+export type UserRole = "Admin" | "Editor" | "Viewer";
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  platformRole?: PlatformRole; // Platform-level access (admin can manage everything, user is default)
+  role?: UserRole; // Legacy role field for invite dialog
+  access?: string; // Legacy access field for invite dialog
+  lastActive: string;
+  twinAssignments?: string[]; // Array of twin IDs this user has access to (via TwinPermission)
+};
+
+// Twins
+export type TwinStatus = "active" | "draft" | "placeholder";
+
+export type TrainingStatus = "not_started" | "in_progress" | "complete";
+
+export type TwinCapabilities = {
+  text: boolean;
+  voice: boolean;
+  avatar: boolean;
+};
+
+export type TwinPermission = {
+  userId: string;
+  role: "owner" | "editor" | "viewer"; // owner: full control, editor: can modify, viewer: read-only
+};
+
+export type Twin = {
+  id: string;
+  name: string;
+  status: TwinStatus;
+  description?: string;
+  createdAt?: string;
+  knowledgeSources?: string[]; // Doc IDs from knowledge base
+  capabilities?: TwinCapabilities;
+  trainingStatus?: TrainingStatus;
+  avatarId?: string; // HeyGen avatar ID
+  voiceId?: string; // Voice model ID
+  primarySource?: string; // Initial knowledge source type
+  permissions?: TwinPermission[]; // Users who can access/edit this twin
+  ownerId?: string; // Primary owner user ID
 };
